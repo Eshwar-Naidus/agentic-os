@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AGENTIC OS // 5-STRATA VOLUMETRIC SPATIAL ODYSSEY</title>
+
+  <!-- Editorial & Avant-Garde Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Geist:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Production 3D & Kinetic Animation Engines -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --void: #020307;
+      --abyss: #070913;
+      --plasma-gold: #f59e0b;
+      --plasma-amber: #fbbf24;
+      --plasma-glow: rgba(245, 158, 11, 0.45);
+      --ion-cyan: #00f0ff;
+      --ion-glow: rgba(0, 240, 255, 0.4);
+      --neural-violet: #8b5cf6;
+      --bio-emerald: #10b981;
+      --crimson-core: #f43f5e;
+      --glass-base: rgba(10, 14, 26, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.02) 100%);
+      --glass-rim-gold: linear-gradient(135deg, rgba(245, 158, 11, 0.55) 0%, rgba(245, 158, 11, 0.02) 100%);
+      --blur-strength: blur(28px) saturate(210%);
+      --font-display: 'Cinzel', serif;
+      --font-sub: 'Syne', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-body: 'Geist', sans-serif;
+    }
+
+    body {
+      background: var(--void);
+      color: #f1f5f9;
+      font-family: var(--font-body);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Cosmic Grain & Nebular Background Shader Overlay */
+    #background-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* Primary Interactive 3D WebGL Canvas */
+    #stage-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    /* Spatial Vignette & Scanline Film Grain */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 35%, rgba(2, 3, 7, 0.88) 95%),
+                  linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 3px;
+    }
+
+    /* Master Top Specular HUD Navigation Pill */
+    .master-hud-bar {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 10px 28px;
+      border-radius: 9999px;
+      background: var(--glass-base);
+      backdrop-filter: var(--blur-strength);
+      -webkit-backdrop-filter: var(--blur-strength);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .master-hud-bar::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 24px; right: 24px; height: 1px;
+      background: var(--glass-specular);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      color: #fff;
+    }
+    .brand-mark span.pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--plasma-gold);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+    @keyframes pulseGlow { 0%, 100% { opacity: 0.5; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.2); } }
+
+    .hud-strata-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 4px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .strata-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .strata-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .strata-btn.active {
+      color: #000;
+      background: var(--plasma-gold);
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    .telemetry-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding-left: 12px;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .telemetry-item { display: flex; align-items: center; gap: 5px; }
+    .telemetry-val { color: var(--ion-cyan); font-weight: 600; }
+
+    /* Left Floating Kinetic Stratum Minimap */
+    .minimap-dock {
+      position: fixed;
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 20px 12px;
+      border-radius: 20px;
+      background: var(--glass-base);
+      backdrop-filter: var(--blur-strength);
+      -webkit-backdrop-filter: var(--blur-strength);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .minimap-node {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .minimap-node:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      transform: scale(1.08);
+    }
+    .minimap-node.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--plasma-gold);
+      color: var(--plasma-amber);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+    .minimap-node .indicator-laser {
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ion-cyan);
+      display: none;
+    }
+    .minimap-node.active .indicator-laser { display: block; }
+
+    /* Spatial Multi-Window Presentation Deck Container */
+    #spatial-deck-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 96px 80px 100px 96px;
+    }
+
+    /* Focus Mode: Dual Volumetric Liquid-Glass Windows */
+    .focus-presentation-window {
+      width: 100%;
+      max-width: 1440px;
+      height: 100%;
+      max-height: 800px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      pointer-events: auto;
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Volumetric Liquid-Glass Container */
+    .liquid-hud-card {
+      background: var(--glass-base);
+      backdrop-filter: var(--blur-strength);
+      -webkit-backdrop-filter: var(--blur-strength);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .liquid-hud-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1.5px;
+      background: var(--glass-specular);
+    }
+
+    /* Top Badge Pill */
+    .stratum-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--plasma-gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 5px 14px;
+      border-radius: 9999px;
+      margin-bottom: 12px;
+      align-self: flex-start;
+    }
+
+    .stratum-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.2vw, 44px);
+      line-height: 1.1;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.8);
+    }
+
+    .stratum-subtitle {
+      font-family: var(--font-sub);
+      font-size: 15px;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 24px;
+      font-weight: 400;
+    }
+
+    /* Kinetic Pillars List */
+    .stratum-pillars-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+    .pillar-glass-bar {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-left: 3px solid var(--plasma-gold);
+      border-radius: 8px;
+      padding: 14px 18px;
+      transition: all 0.25s ease;
+    }
+    .pillar-glass-bar:hover {
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateX(4px);
+      border-left-color: var(--ion-cyan);
+    }
+    .pillar-title {
+      font-family: var(--font-sub);
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+    .pillar-text {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    /* Telemetry Metrics Row */
+    .metrics-dock-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .metric-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .metric-title { font-family: var(--font-mono); font-size: 11px; color: #64748b; letter-spacing: 0.05em; }
+    .metric-number { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--ion-cyan); }
+    .metric-delta { font-size: 11px; color: var(--bio-emerald); }
+
+    /* Advisory Council & Roast Verdict Window (Right Column) */
+    .council-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .advisor-profile { display: flex; flex-direction: column; gap: 2px; }
+    .advisor-hero-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--plasma-gold); }
+    .advisor-specialty { font-family: var(--font-mono); font-size: 12px; color: #64748b; }
+
+    .advisor-quote-card {
+      font-family: var(--font-sub);
+      font-size: 14px;
+      line-height: 1.65;
+      color: #e2e8f0;
+      font-style: italic;
+      margin-bottom: 20px;
+      padding-left: 16px;
+      border-left: 2px solid var(--ion-cyan);
+      position: relative;
+    }
+
+    .roast-verdict-banner {
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .verdict-heading {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--crimson-core);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+    .verdict-body {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .execution-mandate {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: auto;
+      font-size: 13px;
+      color: #a7f3d0;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Holographic 5-Window Grid Mode */
+    .holographic-grid-deck {
+      display: none;
+      width: 100%;
+      height: 100%;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+      pointer-events: auto;
+    }
+    .grid-window-cell {
+      background: var(--glass-base);
+      backdrop-filter: var(--blur-strength);
+      -webkit-backdrop-filter: var(--blur-strength);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .grid-window-cell:hover {
+      transform: translateY(-8px);
+      border-color: var(--plasma-gold);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+    .grid-window-cell.active {
+      border-color: var(--ion-cyan);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Bottom Kinetic Controls */
+    .bottom-command-bar {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px;
+      border-radius: 9999px;
+      background: var(--glass-base);
+      backdrop-filter: var(--blur-strength);
+      -webkit-backdrop-filter: var(--blur-strength);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .command-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9999px;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .command-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .command-btn:active { transform: translateY(0); }
+    .command-btn.accent {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: var(--plasma-gold);
+      color: var(--plasma-amber);
+    }
+    .command-btn.accent:hover {
+      background: var(--plasma-gold);
+      color: #000;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+    .command-btn.cyan {
+      background: rgba(0, 240, 255, 0.15);
+      border-color: var(--ion-cyan);
+      color: var(--ion-cyan);
+    }
+    .command-btn.cyan:hover {
+      background: var(--ion-cyan);
+      color: #000;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background WebGL Ambient Nebula Shader -->
+  <canvas id="background-canvas"></canvas>
+
+  <!-- Foreground Primary 3D Spatial Canvas -->
+  <canvas id="stage-canvas"></canvas>
+
+  <!-- Film Grain Vignette Overlay -->
+  <div class="film-grain"></div>
+
+  <!-- Top Master Specular HUD Bar -->
+  <header class="master-hud-bar">
+    <div class="brand-mark">
+      <span class="pulse-dot"></span>
+      <span>AGENTIC OS // 5-STRATA</span>
+    </div>
+
+    <!-- Strata Quick Switcher -->
+    <nav class="hud-strata-nav" aria-label="Strata Selector">
+      <button class="strata-btn active" data-strata="0" onclick="DeckEngine.goTo(0)">L1 WHEEL</button>
+      <button class="strata-btn" data-strata="1" onclick="DeckEngine.goTo(1)">L2 BRAIN</button>
+      <button class="strata-btn" data-strata="2" onclick="DeckEngine.goTo(2)">L3 MoE</button>
+      <button class="strata-btn" data-strata="3" onclick="DeckEngine.goTo(3)">L4 DREAM</button>
+      <button class="strata-btn" data-strata="4" onclick="DeckEngine.goTo(4)">L5 VOICE</button>
+    </nav>
+
+    <!-- Real-Time Telemetry Readout -->
+    <div class="telemetry-pill">
+      <div class="telemetry-item">
+        <span>FPS:</span>
+        <span class="telemetry-val" id="fps-display">60.0</span>
+      </div>
+      <div class="telemetry-item">
+        <span>CACHE:</span>
+        <span class="telemetry-val" style="color: var(--plasma-amber);">94.8% REUSE</span>
+      </div>
+      <div class="telemetry-item">
+        <span>VIEW:</span>
+        <button class="command-btn" style="padding: 3px 10px; font-size: 10px;" id="btn-toggle-view" onclick="DeckEngine.toggleMode()">GRID VIEW</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Left Minimap Navigation Dock -->
+  <nav class="minimap-dock" aria-label="Minimap Navigation">
+    <div class="minimap-node active" data-index="0" onclick="DeckEngine.goTo(0)">
+      <span>01</span>
+      <div class="indicator-laser"></div>
+    </div>
+    <div class="minimap-node" data-index="1" onclick="DeckEngine.goTo(1)">
+      <span>02</span>
+      <div class="indicator-laser"></div>
+    </div>
+    <div class="minimap-node" data-index="2" onclick="DeckEngine.goTo(2)">
+      <span>03</span>
+      <div class="indicator-laser"></div>
+    </div>
+    <div class="minimap-node" data-index="3" onclick="DeckEngine.goTo(3)">
+      <span>04</span>
+      <div class="indicator-laser"></div>
+    </div>
+    <div class="minimap-node" data-index="4" onclick="DeckEngine.goTo(4)">
+      <span>05</span>
+      <div class="indicator-laser"></div>
+    </div>
+  </nav>
+
+  <!-- Main Spatial Deck Stage -->
+  <main id="spatial-deck-stage">
+
+    <!-- Dual Volumetric Liquid-Glass Focus Windows -->
+    <div class="focus-presentation-window" id="focus-window">
+
+      <!-- Left Card: Architecture & Engineering Pillars -->
+      <section class="liquid-hud-card">
+        <div class="stratum-eyebrow" id="card-eyebrow">STRATUM 01 // FOUNDATION</div>
+        <h1 class="stratum-title" id="card-title">Fable 5.1 Power Wheel & Missing Skill ROI</h1>
+        <p class="stratum-subtitle" id="card-subtitle">Dynamic Effort Dialing & Autonomous MCP Tool Synthesis</p>
+
+        <div class="stratum-pillars-flow" id="card-pillars">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="metrics-dock-row" id="card-metrics">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Right Card: Advisory Council & Action Verdict -->
+      <section class="liquid-hud-card">
+        <div class="council-header-bar">
+          <div class="advisor-profile">
+            <span class="advisor-hero-name" id="advisor-name">Alex Hormozi</span>
+            <span class="advisor-specialty" id="advisor-role">Value Equation & Unit Economics Specialist</span>
+          </div>
+          <span style="font-size: 22px;">⚡</span>
+        </div>
+
+        <blockquote class="advisor-quote-card" id="advisor-quote">
+          "If you spend 200,000 raw input tokens reading entire repositories every turn, your unit economics are broken."
+        </blockquote>
+
+        <div class="roast-verdict-banner">
+          <div class="verdict-heading">ROAST VERDICT // UNIT REVENUE</div>
+          <p class="verdict-body" id="advisor-verdict">
+            Brute-force context stuffing is an amateur tax. Caching at 94.8% flips your CAC:LTV equation from bleeding capital to printing $1,240 daily margin.
+          </p>
+        </div>
+
+        <div class="execution-mandate">
+          <span>🛡️</span>
+          <span id="advisor-action">Clamp static system headers into durable prefix caches. Gate calls with token ROI thresholds.</span>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Holographic 5-Window Grid Mode -->
+    <div class="holographic-grid-deck" id="grid-window">
+      <!-- 5 Cards dynamically populated -->
+    </div>
+
+  </main>
+
+  <!-- Bottom Command Controls -->
+  <footer class="bottom-command-bar">
+    <button class="command-btn" onclick="DeckEngine.prev()">← PREV</button>
+    <button class="command-btn accent" id="btn-autoplay" onclick="DeckEngine.toggleAutoplay()">▶ AUTOPLAY</button>
+    <button class="command-btn" onclick="DeckEngine.next()">NEXT →</button>
+    <button class="command-btn cyan" onclick="DeckEngine.triggerBurst()">⚡ QUANTUM BURST</button>
+    <button class="command-btn" onclick="DeckEngine.explode3D()">💥 EXPLODE 3D</button>
+    <button class="command-btn" id="btn-voice-stream" onclick="DeckEngine.toggleVoice()">🎙️ VOICE LINE</button>
+  </footer>
+
+  <!-- 3D Kinetic Engine & Spatial Deck Script -->
+  <script>
+    // 5-Strata Architectural Data
+    const STRATA_DATA = [
+      {
+        id: 1,
+        eyebrow: "STRATUM 01 // FOUNDATION",
+        title: "Fable 5.1 Power Wheel & Missing Skill ROI",
+        subtitle: "Dynamic Effort Dialing & Autonomous MCP Tool Synthesis",
+        pillars: [
+          { title: "Dynamic Effort Calibration", text: "Low (Haiku triage), Med (Sonnet balanced), High (Opus deep AST), Max (Quad-Model Council)." },
+          { title: "Autonomous Skill Scaffolding", text: "Detects tool vacuum, calculates cost-to-build vs token churn, auto-scaffolds missing MCP skill." },
+          { title: "Ponytail Cache Defense", text: "Pre-execution surgical compression drops context payload size before raw file ingress." }
+        ],
+        metrics: [
+          { title: "DAILY MARGIN", val: "+$1,240", delta: "+312% vs brute force" },
+          { title: "CACHE REUSE", val: "94.8%", delta: "128k static KV prefix" },
+          { title: "TOKEN RATIO", val: "18.4x", delta: "Ponytail input suppression" }
+        ],
+        advisory: {
+          name: "Alex Hormozi",
+          role: "Value Equation & Unit Economics Specialist",
+          quote: "If you spend 200,000 raw input tokens reading entire repositories every turn, your unit economics are broken. Make the dream outcome instant and the perceived effort zero.",
+          verdict: "Brute-force context stuffing is an amateur tax. Caching at 94.8% and auto-generating skills flips your CAC:LTV equation from bleeding capital to printing $1,240 daily margin.",
+          action: "Clamp static system headers into durable prefix caches. Gate every multi-agent call with token ROI thresholds."
+        }
+      },
+      {
+        id: 2,
+        eyebrow: "STRATUM 02 // COGNITION",
+        title: "One Brain Unified Memory",
+        subtitle: "Tri-Layer Graph Fusion & Zero-Amnesia Knowledge Anchor",
+        pillars: [
+          { title: "Karpathy Obsidian Core", text: "Markdown-native concept lattice serving as human-readable and agent-indexed ground truth." },
+          { title: "Relational AST Call Graph", text: "Pre-indexed entity call trees, interfaces, and cross-workspace package dependencies." },
+          { title: "Auto-Evolving Memory Sync", text: "Hook-driven updates to CLAUDE.md, AGENTS.md, and MEMORY.md on every decision." }
+        ],
+        metrics: [
+          { title: "GRAPH NODES", val: "14,820", delta: "Relational cross-workspace AST" },
+          { title: "AMNESIA TAX", val: "0.0%", delta: "Zero repetition across sessions" },
+          { title: "HOP LATENCY", val: "12ms", delta: "Local vector + AST graph hop" }
+        ],
+        advisory: {
+          name: "Charlie Munger",
+          role: "Mental Models & Lollapalooza Compounding Specialist",
+          quote: "Show me a system that forgets what it learned five minutes ago, and I will show you bankruptcy. You need a lattice of mental models operating in compound loops.",
+          verdict: "Operating without a unified knowledge graph violates the circle of competence. Storing 14,820 nodes locally removes amnesia tax and turns every mistake into permanent competitive advantage.",
+          action: "Enforce bidirectional graph updates on all agent completion hooks. Never let an agent exit without persisting distilled facts."
+        }
+      },
+      {
+        id: 3,
+        eyebrow: "STRATUM 03 // GOVERNANCE",
+        title: "Ministry of Agents Quad-Council",
+        subtitle: "Cross-Model Consensus Synthesis & Adversarial Gatekeeping",
+        pillars: [
+          { title: "Quad-Model MoE Topology", text: "Orchestrator routes logic checks, code synthesis, and architectural security to specialized weights." },
+          { title: "Fact-Forcing Gatekeeper", text: "Strict pre-flight requirement verifying local environment facts before agent execution." },
+          { title: "Adversarial Triangulation", text: "Discrepancies trigger automated multi-turn debate until consensus threshold is reached." }
+        ],
+        metrics: [
+          { title: "FRONTIER MOE", val: "4 Models", delta: "Fable 5.1 + DeepSeek + GLM + GPT" },
+          { title: "SHARED PREFIX", val: "91.2%", delta: "Universal prefix alignment" },
+          { title: "CONSENSUS", val: "99.4%", delta: "Pre-planning fact verification" }
+        ],
+        advisory: {
+          name: "Jeff Bezos",
+          role: "Two-Way Doors & Working Backwards Specialist",
+          quote: "Treat every architectural step as a Type 1 decision until proven reversible. When four distinct frontier models debate facts before execution, irreversible errors drop to zero.",
+          verdict: "Single-agent autonomy without peer review is undisciplined execution. The MoE Quad-Council turns code generation into a high-velocity, high-conviction decision mechanism.",
+          action: "Implement quorum voting on critical path modifications. If one model dissents on safety or AST integrity, halt and arbitrate."
+        }
+      },
+      {
+        id: 4,
+        eyebrow: "STRATUM 04 // SYNTHESIS",
+        title: "Overnight Dreaming Engine",
+        subtitle: "Autonomous Sleep-Cycle Refactoring & 06:00 Action Cards",
+        pillars: [
+          { title: "AntiGravity Refactoring", text: "Identifies duplicate logic, stale abstractions, and deprecated dependencies to reduce codebase mass." },
+          { title: "Journal Consolidation", text: "Distills developer prompts and raw agent logs into high-level lessons and architecture records." },
+          { title: "06:00 Morning Briefing", text: "Delivers prioritized, one-click mergeable cards with zero cognitive friction for operator." }
+        ],
+        metrics: [
+          { title: "NIGHT CYCLE", val: "6.0 Hrs", delta: "00:00 - 06:00 UTC continuous" },
+          { title: "ACTION CARDS", val: "12 Ready", delta: "Prioritized for morning triage" },
+          { title: "ANTIGRAVITY", val: "-4,200 LOC", delta: "Dead code eliminated nightly" }
+        ],
+        advisory: {
+          name: "Elon Musk",
+          role: "5-Step Algorithm & First Principles Specialist",
+          quote: "Step one: Make requirements less dumb. Step two: Delete the part. Step three: Simplify. Step four: Accelerate cycle time. If you are not adding back 10% of what you deleted, you are not deleting enough.",
+          verdict: "Your code is bloatware if it does not shrink while you sleep. The Dreaming Engine deletes dead weight and hands you high-velocity action cards at dawn.",
+          action: "Enforce negative net-LOC metrics in nightly dreaming pipelines. Automatically reject PRs that add complexity without removing obsolete code."
+        }
+      },
+      {
+        id: 5,
+        eyebrow: "STRATUM 05 // MANIFESTATION",
+        title: "Gold Plasma Voice Line & UI Self-Mutation",
+        subtitle: "Sub-100ms Multimodal Control & Runtime DOM Metamorphism",
+        pillars: [
+          { title: "Gold Plasma Voice Bridge", text: "High-fidelity bi-directional streaming audio with real-time waveform visual feedback." },
+          { title: "Runtime Metamorphic DOM", text: "Direct mutation of CSS variables, layout components, and visual themes driven by agent intent." },
+          { title: "Sandboxed Local Runner", text: "Safe desktop execution sandbox translating conversational intents into executed artifacts." }
+        ],
+        metrics: [
+          { title: "AUDIO LATENCY", val: "85ms", delta: "Glaido STT + ElevenLabs TTS" },
+          { title: "DOM MUTATION", val: "16ms", delta: "60 FPS dynamic CSS/DOM" },
+          { title: "EXECUTION", val: "100%", delta: "Sandboxed local desktop runner" }
+        ],
+        advisory: {
+          name: "Executive Council",
+          role: "Autonomous Manifestation Synthesis",
+          quote: "The interface boundary has dissolved. When voice intent translates into running code and self-adapting UI within 85 milliseconds, cognitive latency reaches human-machine parity.",
+          verdict: "Static dashboards belong in the stone age. Real-time UI mutation driven by voice is the definitive manifestation of an Agentic Operating System.",
+          action: "Bind voice event streams directly to DOM reactive states. Eliminate multi-step confirmation modals in favor of instantaneous reversible actions."
+        }
+      }
+    ];
+
+    // =========================================================================
+    // BACKGROUND AMBIENT NEBULA SHADER (Background Canvas)
+    // =========================================================================
+    const bgCanvas = document.getElementById('background-canvas');
+    const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true });
+    bgRenderer.setSize(window.innerWidth, window.innerHeight);
+    const bgScene = new THREE.Scene();
+    const bgCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    const bgUniforms = {
+      uTime: { value: 0 },
+      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+    };
+
+    const bgMat = new THREE.ShaderMaterial({
+      uniforms: bgUniforms,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = vec4(position, 1.0); }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec2 uResolution;
+        varying vec2 vUv;
+
+        // Simplex Noise Hash
+        vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+        vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+        vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
+        float snoise(vec2 v) {
+          const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+          vec2 i  = floor(v + dot(v, C.yy) );
+          vec2 x0 = v -   i + dot(i, C.xx);
+          vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+          vec4 x12 = x0.xyxy + C.xxzz;
+          x12.xy -= i1;
+          i = mod289(i);
+          vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 )) + i.x + vec3(0.0, i1.x, 1.0 ));
+          vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+          m = m*m ;
+          m = m*m ;
+          vec3 x = 2.0 * fract(p * C.www) - 1.0;
+          vec3 h = abs(x) - 0.5;
+          vec3 ox = floor(x + 0.5);
+          vec3 a0 = x - ox;
+          m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
+          vec3 g;
+          g.x  = a0.x  * x0.x  + h.x  * x0.y;
+          g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+          return 130.0 * dot(m, g);
+        }
+
+        void main() {
+          vec2 uv = (gl_FragCoord.xy * 2.0 - uResolution) / min(uResolution.x, uResolution.y);
+          float n1 = snoise(uv * 0.75 + vec2(uTime * 0.04, uTime * 0.03));
+          float n2 = snoise(uv * 1.5 - vec2(uTime * 0.06, 0.0));
+          float cloud = smoothstep(-0.2, 0.8, n1 * 0.6 + n2 * 0.4);
+
+          vec3 voidDark = vec3(0.008, 0.012, 0.025);
+          vec3 goldNebula = vec3(0.18, 0.12, 0.03);
+          vec3 cyanNebula = vec3(0.01, 0.08, 0.14);
+
+          vec3 color = mix(voidDark, goldNebula, cloud * 0.65);
+          color += cyanNebula * (1.0 - cloud) * 0.45;
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `
+    });
+
+    const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
+    bgScene.add(bgQuad);
+
+    // =========================================================================
+    // PRIMARY 3D VOLUMETRIC SPATIAL ENGINE (Stage Canvas)
+    // =========================================================================
+    const SpatialEngine = {
+      canvas: null,
+      scene: null,
+      camera: null,
+      renderer: null,
+      controls: null,
+      levelModels: [],
+      conduitCurve: null,
+      conduitParticles: null,
+      currentLevel: 0,
+      exploded: false,
+      voiceActive: false,
+      clock: new THREE.Clock(),
+
+      // Level 5 Audio Simplex Noise Uniforms
+      plasmaUniforms: {
+        uTime: { value: 0 },
+        uAudioLow: { value: 0.15 },
+        uAudioMid: { value: 0.15 },
+        uAudioHigh: { value: 0.15 }
+      },
+
+      init: function() {
+        this.canvas = document.getElementById('stage-canvas');
+        this.scene = new THREE.Scene();
+        this.scene.fog = new THREE.FogExp2(0x020307, 0.025);
+
+        this.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        this.camera.position.set(0, 0, 8.5);
+
+        this.renderer = new THREE.WebGLRenderer({
+          canvas: this.canvas,
+          antialias: true,
+          alpha: true,
+          preserveDrawingBuffer: true
+        });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+        this.controls.enableDamping = true;
+        this.controls.dampingFactor = 0.06;
+        this.controls.minDistance = 3.5;
+        this.controls.maxDistance = 20.0;
+
+        this.setupLighting();
+        this.buildVolumetricStructures();
+        this.buildKineticSplineConduits();
+
+        window.addEventListener('resize', () => this.onResize());
+        this.animate();
+      },
+
+      setupLighting: function() {
+        const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+        this.scene.add(ambient);
+
+        const goldKey = new THREE.DirectionalLight(0xf59e0b, 1.8);
+        goldKey.position.set(6, 12, 8);
+        this.scene.add(goldKey);
+
+        const cyanFill = new THREE.DirectionalLight(0x00f0ff, 1.2);
+        cyanFill.position.set(-6, -10, -8);
+        this.scene.add(cyanFill);
+      },
+
+      buildVolumetricStructures: function() {
+        // STRATUM 01: Celestial Astrolabe (Torus Knot + Dual Gyroscopes)
+        const l1Group = new THREE.Group();
+        const astrolabeKnot = new THREE.Mesh(
+          new THREE.TorusKnotGeometry(1.2, 0.32, 144, 32, 2, 3),
+          new THREE.MeshStandardMaterial({
+            color: 0xf59e0b,
+            metalness: 0.85,
+            roughness: 0.18,
+            wireframe: true
+          })
+        );
+        l1Group.add(astrolabeKnot);
+
+        const gyro1 = new THREE.Mesh(
+          new THREE.TorusGeometry(2.1, 0.02, 16, 100),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+        );
+        const gyro2 = new THREE.Mesh(
+          new THREE.TorusGeometry(2.4, 0.02, 16, 100),
+          new THREE.MeshBasicMaterial({ color: 0x00f0ff })
+        );
+        gyro2.rotation.x = Math.PI / 2;
+        l1Group.add(gyro1);
+        l1Group.add(gyro2);
+        l1Group.position.set(0, 0, 0);
+        this.scene.add(l1Group);
+        this.levelModels.push(l1Group);
+
+        // STRATUM 02: Biomorphic Neural Synapse Lattice (Dual Icosahedron Core)
+        const l2Group = new THREE.Group();
+        const neuralOuter = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(1.15, 2),
+          new THREE.MeshStandardMaterial({ color: 0x8b5cf6, metalness: 0.7, roughness: 0.25, wireframe: true })
+        );
+        const neuralInner = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.65, 1),
+          new THREE.MeshBasicMaterial({ color: 0xc084fc, wireframe: true })
+        );
+        l2Group.add(neuralOuter);
+        l2Group.add(neuralInner);
+        l2Group.position.set(22, 0, 0);
+        this.scene.add(l2Group);
+        this.levelModels.push(l2Group);
+
+        // STRATUM 03: Quad-Council Monolith Chamber (Dodecahedron + 4 Orbiting MoE Satellites)
+        const l3Group = new THREE.Group();
+        const monolith = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(1.2, 0),
+          new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.12, wireframe: true })
+        );
+        l3Group.add(monolith);
+
+        for (let i = 0; i < 4; i++) {
+          const sat = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.38, 0),
+            new THREE.MeshBasicMaterial({ color: (i % 2 === 0) ? 0x00f0ff : 0xf59e0b, wireframe: true })
+          );
+          const angle = (i / 4) * Math.PI * 2;
+          sat.position.set(Math.cos(angle) * 2.4, Math.sin(angle) * 2.4, 0);
+          l3Group.add(sat);
+        }
+        l3Group.position.set(44, 0, 0);
+        this.scene.add(l3Group);
+        this.levelModels.push(l3Group);
+
+        // STRATUM 04: Chrono-Crystalline Hyper-Tesseract (3-Tier Hexagonal Crystal)
+        const l4Group = new THREE.Group();
+        for (let j = 0; j < 3; j++) {
+          const crystal = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.5 - j * 0.35, 1.5 - j * 0.35, 0.45, 6),
+            new THREE.MeshStandardMaterial({ color: 0xec4899, metalness: 0.8, roughness: 0.2, wireframe: true })
+          );
+          crystal.position.y = (j - 1) * 0.85;
+          l4Group.add(crystal);
+        }
+        l4Group.position.set(66, 0, 0);
+        this.scene.add(l4Group);
+        this.levelModels.push(l4Group);
+
+        // STRATUM 05: Gold Plasma Simplex Noise Waveform Sphere
+        const l5Group = new THREE.Group();
+        const vertexShader = `
+          uniform float uTime;
+          uniform float uAudioLow;
+          uniform float uAudioMid;
+          uniform float uAudioHigh;
+          varying float vDisplacement;
+          varying vec3 vNormal;
+
+          vec4 permute(vec4 x){ return mod(((x*34.0)+1.0)*x, 289.0); }
+          float snoise(vec3 v){
+            const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+            const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+            vec3 i  = floor(v + dot(v, C.yyy));
+            vec3 x0 = v - i + dot(i, C.xxx);
+            vec3 g = step(x0.yzx, x0.xyz);
+            vec3 l = 1.0 - g;
+            vec3 i1 = min(g.xyz, l.zxy);
+            vec3 i2 = max(g.xyz, l.zxy);
+            vec3 x1 = x0 - i1 + 1.0 * C.xxx;
+            vec3 x2 = x0 - i2 + 2.0 * C.xxx;
+            vec3 x3 = x0 - 1.0 + 3.0 * C.xxx;
+            i = mod(i, 289.0);
+            vec4 p = permute(permute(permute(
+                      i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                    + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                    + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+            vec4 j = p - 49.0 * floor(p * (1.0 / 49.0));
+            vec4 x_ = floor(j * (1.0 / 7.0));
+            vec4 y_ = floor(j - 7.0 * x_);
+            vec4 x = x_ * (2.0 / 7.0) + 0.5 / 7.0 - 1.0;
+            vec4 y = y_ * (2.0 / 7.0) + 0.5 / 7.0 - 1.0;
+            vec4 h = 1.0 - abs(x) - abs(y);
+            vec4 b0 = vec4(x.xy, y.xy);
+            vec4 b1 = vec4(x.zw, y.zw);
+            vec4 s0 = floor(b0)*2.0 + 1.0;
+            vec4 s1 = floor(b1)*2.0 + 1.0;
+            vec4 sh = -step(h, vec4(0.0));
+            vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+            vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+            vec3 p0 = vec3(a0.xy, h.x);
+            vec3 p1 = vec3(a0.zw, h.y);
+            vec3 p2 = vec3(a1.xy, h.z);
+            vec3 p3 = vec3(a1.zw, h.w);
+            vec4 norm = inversesqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+            p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+            vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+            m = m * m;
+            return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+          }
+
+          void main() {
+            vNormal = normal;
+            float n1 = snoise(position * 2.0 + vec3(0.0, 0.0, uTime * 0.8));
+            float n2 = snoise(position * 4.0 - vec3(uTime * 1.1, 0.0, 0.0));
+            float disp = (n1 * 0.7 + n2 * 0.3) * (0.2 + uAudioLow * 0.7 + uAudioMid * 0.4);
+            vDisplacement = disp;
+            vec3 newPos = position + normal * disp;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(newPos, 1.0);
+          }
+        `;
+
+        const fragmentShader = `
+          uniform float uAudioHigh;
+          varying float vDisplacement;
+          varying vec3 vNormal;
+          void main() {
+            vec3 gold = vec3(0.984, 0.749, 0.141);
+            vec3 emerald = vec3(0.063, 0.725, 0.506);
+            vec3 deepVoid = vec3(0.015, 0.02, 0.05);
+
+            float t = clamp(vDisplacement * 2.0 + 0.35 + uAudioHigh * 0.4, 0.0, 1.0);
+            vec3 baseColor = mix(gold, emerald, t);
+
+            vec3 viewDir = vec3(0.0, 0.0, 1.0);
+            float fresnel = pow(1.0 - max(dot(normalize(vNormal), viewDir), 0.0), 3.0);
+            vec3 finalColor = mix(deepVoid, baseColor, clamp(vDisplacement + 0.6, 0.0, 1.0)) + fresnel * gold * 1.5;
+
+            gl_FragColor = vec4(finalColor, 1.0);
+          }
+        `;
+
+        const plasmaMesh = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(1.3, 4),
+          new THREE.ShaderMaterial({
+            uniforms: this.plasmaUniforms,
+            vertexShader: vertexShader,
+            fragmentShader: fragmentShader,
+            wireframe: true
+          })
+        );
+        l5Group.add(plasmaMesh);
+        l5Group.position.set(88, 0, 0);
+        this.scene.add(l5Group);
+        this.levelModels.push(l5Group);
+      },
+
+      buildKineticSplineConduits: function() {
+        this.conduitCurve = new THREE.CubicBezierCurve3(
+          new THREE.Vector3(-3.5, 2.0, 0),
+          new THREE.Vector3(-1.2, 3.6, 1.8),
+          new THREE.Vector3(1.2, -3.6, -1.8),
+          new THREE.Vector3(3.5, -2.0, 0)
+        );
+
+        const count = 512;
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const colorCyan = new THREE.Color(0x00f0ff);
+        const colorGold = new THREE.Color(0xf59e0b);
+
+        for (let i = 0; i < count; i++) {
+          const t = i / count;
+          const pt = this.conduitCurve.getPoint(t);
+          positions[i * 3] = pt.x;
+          positions[i * 3 + 1] = pt.y;
+          positions[i * 3 + 2] = pt.z;
+
+          const c = (i % 2 === 0) ? colorCyan : colorGold;
+          colors[i * 3] = c.r;
+          colors[i * 3 + 1] = c.g;
+          colors[i * 3 + 2] = c.b;
+        }
+
+        const geom = new THREE.BufferGeometry();
+        geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const mat = new THREE.PointsMaterial({
+          size: 0.075,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.9,
+          blending: THREE.AdditiveBlending
+        });
+
+        this.conduitParticles = new THREE.Points(geom, mat);
+        this.scene.add(this.conduitParticles);
+      },
+
+      focusStratum: function(index) {
+        this.currentLevel = index;
+        const targetX = index * 22;
+
+        gsap.to(this.camera.position, {
+          x: targetX,
+          y: 0,
+          z: 8.5,
+          duration: 1.4,
+          ease: 'power3.inOut'
+        });
+
+        gsap.to(this.controls.target, {
+          x: targetX,
+          y: 0,
+          z: 0,
+          duration: 1.4,
+          ease: 'power3.inOut'
+        });
+
+        if (this.conduitParticles) {
+          gsap.to(this.conduitParticles.position, {
+            x: targetX,
+            duration: 1.4,
+            ease: 'power3.inOut'
+          });
+        }
+      },
+
+      triggerBurst: function() {
+        const active = this.levelModels[this.currentLevel];
+        if (!active) return;
+
+        gsap.to(active.scale, {
+          x: 1.45, y: 1.45, z: 1.45,
+          duration: 0.2,
+          yoyo: true,
+          repeat: 1,
+          ease: 'power2.out'
+        });
+
+        const posAttr = this.conduitParticles.geometry.attributes.position;
+        for (let i = 0; i < posAttr.count; i++) {
+          posAttr.array[i * 3 + 1] += (Math.random() - 0.5) * 0.6;
+        }
+        posAttr.needsUpdate = true;
+      },
+
+      explode3D: function() {
+        this.exploded = !this.exploded;
+        const active = this.levelModels[this.currentLevel];
+        if (!active) return;
+
+        active.children.forEach((child, idx) => {
+          if (this.exploded) {
+            const factor = (idx + 1) * 1.6;
+            gsap.to(child.position, { x: factor, y: factor * 0.4, z: factor * 0.7, duration: 0.8, ease: 'back.out(1.8)' });
+          } else {
+            gsap.to(child.position, { x: 0, y: 0, z: 0, duration: 0.8, ease: 'power3.inOut' });
+          }
+        });
+      },
+
+      toggleVoice: function() {
+        this.voiceActive = !this.voiceActive;
+        const btn = document.getElementById('btn-voice-stream');
+        if (this.voiceActive) {
+          btn.style.background = '#f59e0b';
+          btn.style.color = '#000';
+        } else {
+          btn.style.background = '';
+          btn.style.color = '';
+        }
+      },
+
+      animate: function() {
+        requestAnimationFrame(() => this.animate());
+        const elapsed = this.clock.getElapsedTime();
+
+        // Background shader time update
+        bgUniforms.uTime.value = elapsed;
+        bgRenderer.render(bgScene, bgCamera);
+
+        // Foreground 3D update
+        this.plasmaUniforms.uTime.value = elapsed;
+        if (this.voiceActive) {
+          this.plasmaUniforms.uAudioLow.value = 0.5 + Math.sin(elapsed * 7.0) * 0.4;
+          this.plasmaUniforms.uAudioMid.value = 0.4 + Math.cos(elapsed * 9.0) * 0.35;
+          this.plasmaUniforms.uAudioHigh.value = 0.6 + Math.sin(elapsed * 14.0) * 0.45;
+        } else {
+          this.plasmaUniforms.uAudioLow.value = 0.15;
+          this.plasmaUniforms.uAudioMid.value = 0.15;
+          this.plasmaUniforms.uAudioHigh.value = 0.15;
+        }
+
+        // Rotate models
+        this.levelModels.forEach((m, idx) => {
+          m.rotation.y += 0.006 * (idx + 1);
+          m.rotation.x += 0.003;
+        });
+
+        // Conduit particles transit
+        if (this.conduitParticles && this.conduitCurve) {
+          const pos = this.conduitParticles.geometry.attributes.position.array;
+          const count = pos.length / 3;
+          for (let i = 0; i < count; i++) {
+            const t = (elapsed * 0.14 + i / count) % 1.0;
+            const pt = this.conduitCurve.getPoint(t);
+            pos[i * 3] = pt.x;
+            pos[i * 3 + 1] = pt.y;
+            pos[i * 3 + 2] = pt.z;
+          }
+          this.conduitParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        this.controls.update();
+        this.renderer.render(this.scene, this.camera);
+      },
+
+      onResize: function() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h);
+
+        bgRenderer.setSize(w, h);
+        bgUniforms.uResolution.value.set(w, h);
+      }
+    };
+
+    // =========================================================================
+    // SPATIAL DECK ENGINE CONTROLLER
+    // =========================================================================
+    const DeckEngine = {
+      index: 0,
+      mode: 'focus',
+      autoplayTimer: null,
+
+      init: function() {
+        this.render(0);
+        this.renderGrid();
+        this.bindEvents();
+      },
+
+      render: function(idx) {
+        this.index = idx;
+        const data = STRATA_DATA[idx];
+
+        // Top nav update
+        document.querySelectorAll('.strata-btn').forEach((btn, i) => btn.classList.toggle('active', i === idx));
+        document.querySelectorAll('.minimap-node').forEach((node, i) => node.classList.toggle('active', i === idx));
+
+        // Card update
+        document.getElementById('card-eyebrow').innerText = data.eyebrow;
+        document.getElementById('card-title').innerText = data.title;
+        document.getElementById('card-subtitle').innerText = data.subtitle;
+
+        // Pillars
+        document.getElementById('card-pillars').innerHTML = data.pillars.map(p => `
+          <div class="pillar-glass-bar">
+            <div class="pillar-title">${p.title}</div>
+            <div class="pillar-text">${p.text}</div>
+          </div>
+        `).join('');
+
+        // Metrics
+        document.getElementById('card-metrics').innerHTML = data.metrics.map(m => `
+          <div class="metric-box">
+            <span class="metric-title">${m.title}</span>
+            <span class="metric-number">${m.val}</span>
+            <span class="metric-delta">${m.delta}</span>
+          </div>
+        `).join('');
+
+        // Advisory Council
+        document.getElementById('advisor-name').innerText = data.advisory.name;
+        document.getElementById('advisor-role').innerText = data.advisory.role;
+        document.getElementById('advisor-quote').innerText = `"${data.advisory.quote}"`;
+        document.getElementById('advisor-verdict').innerText = data.advisory.verdict;
+        document.getElementById('advisor-action').innerText = data.advisory.action;
+
+        // 3D Focus
+        SpatialEngine.focusStratum(idx);
+
+        // Entrance Pulse
+        anime({
+          targets: '#focus-window',
+          opacity: [0.7, 1],
+          translateY: [16, 0],
+          duration: 400,
+          easing: 'easeOutCubic'
+        });
+      },
+
+      renderGrid: function() {
+        const grid = document.getElementById('grid-window');
+        grid.innerHTML = STRATA_DATA.map((d, i) => `
+          <div class="grid-window-cell ${i === 0 ? 'active' : ''}" onclick="DeckEngine.goTo(${i}); DeckEngine.toggleMode();">
+            <div class="stratum-eyebrow" style="font-size: 8px; padding: 3px 8px;">LEVEL 0${d.id}</div>
+            <div style="font-family: var(--font-display); font-size: 16px; color: #fff; line-height: 1.2;">${d.title}</div>
+            <div style="font-size: 11px; color: #94a3b8; line-height: 1.4;">${d.subtitle}</div>
+            <div style="margin-top: auto; font-family: var(--font-mono); font-size: 12px; color: var(--ion-cyan);">${d.metrics[0].title}: ${d.metrics[0].val}</div>
+          </div>
+        `).join('');
+      },
+
+      goTo: function(idx) {
+        this.render(idx);
+      },
+
+      next: function() {
+        this.goTo((this.index + 1) % STRATA_DATA.length);
+      },
+
+      prev: function() {
+        this.goTo((this.index - 1 + STRATA_DATA.length) % STRATA_DATA.length);
+      },
+
+      toggleMode: function() {
+        const focusWin = document.getElementById('focus-window');
+        const gridWin = document.getElementById('grid-window');
+        const btn = document.getElementById('btn-toggle-view');
+
+        if (this.mode === 'focus') {
+          this.mode = 'grid';
+          focusWin.style.display = 'none';
+          gridWin.style.display = 'grid';
+          btn.innerText = 'FOCUS VIEW';
+        } else {
+          this.mode = 'focus';
+          focusWin.style.display = 'grid';
+          gridWin.style.display = 'none';
+          btn.innerText = 'GRID VIEW';
+        }
+      },
+
+      toggleAutoplay: function() {
+        const btn = document.getElementById('btn-autoplay');
+        if (this.autoplayTimer) {
+          clearInterval(this.autoplayTimer);
+          this.autoplayTimer = null;
+          btn.innerText = '▶ AUTOPLAY';
+        } else {
+          this.autoplayTimer = setInterval(() => this.next(), 5500);
+          btn.innerText = '⏸ PAUSE';
+        }
+      },
+
+      triggerBurst: function() {
+        SpatialEngine.triggerBurst();
+      },
+
+      explode3D: function() {
+        SpatialEngine.explode3D();
+      },
+
+      toggleVoice: function() {
+        SpatialEngine.toggleVoice();
+      },
+
+      bindEvents: function() {
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === ' ') this.next();
+          if (e.key === 'ArrowLeft') this.prev();
+          if (e.key === 'g' || e.key === 'G') this.toggleMode();
+          if (e.key >= '1' && e.key <= '5') this.goTo(parseInt(e.key) - 1);
+        });
+      }
+    };
+
+    // FPS Counter
+    let lastTime = performance.now();
+    let frames = 0;
+    const fpsEl = document.getElementById('fps-display');
+    function updateFPS(now) {
+      frames++;
+      if (now - lastTime >= 1000) {
+        fpsEl.innerText = frames.toFixed(1);
+        frames = 0;
+        lastTime = now;
+      }
+      requestAnimationFrame(updateFPS);
+    }
+    requestAnimationFrame(updateFPS);
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      SpatialEngine.init();
+      DeckEngine.init();
+    });
+  </script>
+</body>
+</html>
